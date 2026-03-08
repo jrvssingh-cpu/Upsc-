@@ -1,0 +1,1889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UPSC Prelims Tracker — 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0f;
+    --surface: #16161a;
+    --surface2: #1e1e24;
+    --surface3: #26262e;
+    --border: #2e2e38;
+    --border2: #3a3a48;
+    --accent: #e8c547;
+    --accent2: #f07b3f;
+    --accent3: #6c9ff8;
+    --danger: #f25c5c;
+    --success: #4ecb8d;
+    --warn: #e8c547;
+    --text: #f0eff4;
+    --text-muted: #7c7c8e;
+    --text-dim: #3e3e4e;
+    --weak: #f25c5c;
+    --medium: #e8c547;
+    --strong: #4ecb8d;
+    --font-display: 'Playfair Display', serif;
+    --font-body: 'DM Sans', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+    --shadow-sm: 0 1px 4px rgba(0,0,0,0.3);
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.4);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.5);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none !important;
+    z-index: -1;
+    opacity: 0.4;
+  }
+
+  /* HEADER */
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(13,13,15,0.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .header-left h1 {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--accent);
+  }
+
+  .header-left p {
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-top: 1px;
+  }
+
+  .countdown-pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 7px 18px;
+    font-size: 0.82rem;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .countdown-pill .days {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    color: var(--accent2);
+    line-height: 1;
+    font-weight: 600;
+  }
+
+  .countdown-pill .label { color: var(--text-muted); font-size: 0.68rem; }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 0;
+    padding: 0 32px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+
+  .tab {
+    padding: 13px 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: all 0.2s;
+    letter-spacing: 0.02em;
+  }
+
+  .tab:hover { color: var(--accent); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* MAIN */
+  .main { padding: 28px 32px; max-width: 1300px; margin: 0 auto; }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* DASHBOARD GRID */
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px 24px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow 0.2s;
+  }
+
+  .stat-card:hover { box-shadow: var(--shadow-md); }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: 16px 16px 0 0;
+  }
+
+  .stat-card::after {
+    content: '';
+    position: absolute;
+    bottom: -20px; right: -20px;
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    opacity: 0.05;
+  }
+
+  .stat-card.gold::before { background: var(--accent); }
+  .stat-card.gold::after { background: var(--accent); width: 100px; height: 100px; }
+  .stat-card.orange::before { background: var(--accent2); }
+  .stat-card.orange::after { background: var(--accent2); }
+  .stat-card.blue::before { background: var(--accent3); }
+  .stat-card.blue::after { background: var(--accent3); }
+
+  .stat-card .stat-label {
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-bottom: 10px;
+    font-weight: 700;
+  }
+
+  .stat-card .stat-value {
+    font-family: var(--font-display);
+    font-size: 2.6rem;
+    line-height: 1;
+    font-weight: 600;
+  }
+
+  .stat-card.gold .stat-value { color: var(--accent); }
+  .stat-card.orange .stat-value { color: var(--accent2); }
+  .stat-card.blue .stat-value { color: var(--accent3); }
+
+  .stat-card .stat-sub {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    margin-top: 8px;
+  }
+
+  /* LAYOUTS */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+
+  /* CARD */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  .card-title {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+  }
+
+  .card-title span {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--accent);
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  /* PROGRESS BARS */
+  .subject-row { margin-bottom: 14px; }
+
+  .subject-row-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 7px;
+  }
+
+  .subject-name { font-size: 0.82rem; font-weight: 600; color: var(--text); }
+
+  .subject-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+  }
+
+  .weak-tag {
+    font-size: 0.58rem;
+    background: rgba(194,90,90,0.08);
+    color: var(--weak);
+    border: 1px solid rgba(194,90,90,0.2);
+    padding: 2px 7px;
+    border-radius: 100px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 700;
+  }
+
+  .progress-track {
+    height: 6px;
+    background: var(--surface3);
+    border-radius: 100px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 100px;
+    transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  /* TOPIC TRACKER */
+  .topic-grid { display: grid; gap: 7px; }
+
+  .topic-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .topic-item:hover { border-color: var(--accent); background: rgba(232,197,71,0.04); }
+
+  .topic-checkbox {
+    width: 19px; height: 19px;
+    border: 1.5px solid var(--border);
+    border-radius: 5px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    font-size: 10px;
+  }
+
+  .topic-item.done .topic-checkbox {
+    background: var(--success);
+    border-color: var(--success);
+    color: #fff;
+  }
+
+  .topic-item.review .topic-checkbox {
+    background: var(--warn);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .topic-label { font-size: 0.82rem; flex: 1; color: var(--text); font-weight: 500; }
+  .topic-item.done .topic-label { color: var(--text-muted); text-decoration: line-through; }
+
+  .topic-actions { display: flex; gap: 6px; }
+
+  .revision-count {
+    font-size: 0.62rem;
+    font-family: var(--font-mono);
+    color: var(--text-dim);
+    white-space: nowrap;
+    
+  }
+
+  /* HEATMAP */
+  .heatmap-grid { display: grid; grid-template-columns: repeat(11, 1fr); gap: 4px; }
+  .heatmap-week { display: grid; gap: 4px; }
+
+  .heatmap-day {
+    width: 100%; aspect-ratio: 1;
+    border-radius: 4px;
+    background: var(--surface3);
+    transition: all 0.1s;
+  }
+
+  .heatmap-day:hover { transform: scale(1.3); z-index: 10; position: relative; }
+  .heatmap-day.l1 { background: rgba(194,113,90,0.2); border-color: transparent; }
+  .heatmap-day.l2 { background: rgba(78,203,141,0.45); border-color: transparent; }
+  .heatmap-day.l3 { background: rgba(78,203,141,0.7); border-color: transparent; }
+  .heatmap-day.l4 { background: var(--success); }
+  .heatmap-day.today { box-shadow: 0 0 0 2px var(--accent); }
+
+  /* REVIEW QUEUE */
+  .review-queue { display: grid; gap: 8px; }
+
+  .review-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    gap: 12px;
+  }
+
+  .review-card .topic { font-size: 0.82rem; font-weight: 600; flex: 1; color: var(--text); }
+  .review-card .subject { font-size: 0.68rem; color: var(--text-muted); margin-top: 2px; }
+
+  .due-tag {
+    font-size: 0.62rem;
+    font-family: var(--font-mono);
+    padding: 3px 9px;
+    border-radius: 100px;
+    white-space: nowrap;
+    font-weight: 500;
+  }
+
+  .due-tag.overdue { background: rgba(242,92,92,0.15); color: var(--danger); border: 1px solid rgba(242,92,92,0.3); }
+  .due-tag.today { background: rgba(232,197,71,0.15); color: var(--accent); border: 1px solid rgba(232,197,71,0.3); }
+  .due-tag.soon { background: rgba(78,203,141,0.1); color: var(--success); border: 1px solid rgba(78,203,141,0.2); }
+
+  .review-done-btn {
+    background: var(--surface3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 5px 13px;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-family: var(--font-body);
+    transition: all 0.15s;
+    font-weight: 600;
+  }
+
+  .review-done-btn:hover { background: var(--success); border-color: var(--success); color: #000; }
+
+  /* MOCK TEST */
+  .test-log { display: grid; gap: 8px; margin-bottom: 16px; }
+
+  .test-entry {
+    display: grid;
+    grid-template-columns: auto 1fr auto auto auto;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+
+  .test-entry .test-date { font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-muted); }
+  .test-entry .test-name { font-size: 0.82rem; font-weight: 600; color: var(--text); }
+  .test-entry .test-score { font-family: var(--font-display); font-size: 1.15rem; font-weight: 600; }
+  .test-entry .test-score.good { color: var(--success); }
+  .test-entry .test-score.mid { color: var(--warn); }
+  .test-entry .test-score.low { color: var(--danger); }
+  .test-entry .test-pct { font-size: 0.7rem; color: var(--text-muted); font-family: var(--font-mono); }
+  .test-entry .test-tag {
+    font-size: 0.6rem; padding: 2px 9px; border-radius: 100px;
+    background: var(--surface3); color: var(--text-muted);
+    border: 1px solid var(--border); font-weight: 600;
+  }
+
+  /* ADD TEST FORM */
+  .add-test-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto auto auto;
+    gap: 10px;
+    align-items: end;
+    padding: 16px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 16px;
+  }
+
+  .form-group label {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 700;
+  }
+
+  .form-group input, .form-group select {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 12px;
+    color: var(--text);
+    font-size: 0.82rem;
+    font-family: var(--font-body);
+    width: 100%;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .form-group input:focus, .form-group select:focus { border-color: var(--accent); }
+
+  /* BUTTONS */
+  .btn-primary {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 18px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: var(--font-body);
+    transition: all 0.15s;
+    white-space: nowrap;
+    box-shadow: none;
+  }
+
+  .btn-primary:hover { transform: translateY(-1px);  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 0.78rem;
+    cursor: pointer;
+    font-family: var(--font-body);
+    transition: all 0.15s;
+    font-weight: 600;
+  }
+
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* WEEKLY PLAN */
+  .week-scroll { overflow-x: auto; padding-bottom: 10px; }
+
+  .week-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(155px, 1fr));
+    gap: 8px;
+    min-width: 1085px;
+  }
+
+  .day-col {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .day-header {
+    padding: 10px 10px 8px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .day-header.today-header {
+    color: var(--accent);
+    background: rgba(194,113,90,0.06);
+    border-bottom-color: rgba(194,113,90,0.2);
+  }
+
+  .day-slots {
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-height: 100px;
+  }
+
+  .day-slot {
+    padding: 7px 9px;
+    border-radius: 8px;
+    font-size: 0.67rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    border: 1px solid transparent;
+    line-height: 1.4;
+    word-break: break-word;
+    white-space: normal;
+  }
+
+  .day-slot:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); filter: brightness(1.2); }
+
+  .day-slot.hist { background: rgba(108,159,248,0.15); color: #6c9ff8; border-color: rgba(108,159,248,0.2); }
+  .day-slot.polity { background: rgba(232,197,71,0.12); color: var(--accent); border-color: rgba(232,197,71,0.2); }
+  .day-slot.economy { background: rgba(240,123,63,0.12); color: var(--accent2); border-color: rgba(240,123,63,0.2); }
+  .day-slot.geo { background: rgba(78,203,141,0.12); color: var(--success); border-color: rgba(78,203,141,0.2); }
+  .day-slot.scienv { background: rgba(181,103,218,0.12); color: #b567da; border-color: rgba(181,103,218,0.2); }
+  .day-slot.ethics { background: rgba(242,92,92,0.1); color: var(--danger); border-color: rgba(242,92,92,0.2); }
+  .day-slot.ca { background: rgba(255,255,255,0.04); color: var(--text-muted); border-color: var(--border); }
+  .day-slot.csat { background: rgba(108,159,248,0.08); color: #7aabff; border-color: rgba(108,159,248,0.15); }
+  .day-slot.rest { background: rgba(78,203,141,0.06); color: var(--success); border-color: rgba(78,203,141,0.1); font-style: italic; }
+  .day-slot.completed { opacity: 0.35; text-decoration: line-through; }
+
+  /* PHASE BANNER */
+  .phase-banner {
+    background: linear-gradient(135deg, rgba(232,197,71,0.06), rgba(240,123,63,0.04));
+    border: 1px solid rgba(232,197,71,0.2);
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .phase-banner .phase-name { font-family: var(--font-display); font-size: 1.1rem; color: var(--accent); font-weight: 700; }
+  .phase-banner .phase-desc { font-size: 0.75rem; color: var(--text-muted); margin-top: 3px; }
+
+  .phase-pills { display: flex; gap: 8px; }
+
+  .phase-pill {
+    font-size: 0.65rem;
+    padding: 4px 12px;
+    border-radius: 100px;
+    border: 1px solid var(--border2);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .phase-pill:hover { border-color: var(--accent); color: var(--accent); }
+
+  .phase-pill.active-phase {
+    background: rgba(194,113,90,0.1);
+    border-color: rgba(194,113,90,0.35);
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* SUBJECT SELECTOR */
+  .subject-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+
+  .subj-btn {
+    font-size: 0.72rem;
+    padding: 6px 15px;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: var(--font-body);
+    font-weight: 500;
+  }
+
+  .subj-btn:hover { border-color: var(--text-muted); color: var(--text); }
+  .subj-btn.active { border-color: var(--accent); color: var(--accent); background: rgba(232,197,71,0.08); }
+  .subj-btn.weak-subj { border-color: rgba(242,92,92,0.4); color: var(--danger); }
+  .subj-btn.weak-subj.active { background: rgba(242,92,92,0.1); }
+
+  /* LEGEND */
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 0.7rem; color: var(--text-muted); font-weight: 500; }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  /* SECTION TITLE */
+  .section-title { font-family: var(--font-display); font-size: 1.5rem; margin-bottom: 20px; color: var(--text); font-weight: 700; }
+  .section-title span { color: var(--accent); }
+
+  /* MOTIVATION */
+  .motivation {
+    background: linear-gradient(90deg, rgba(232,197,71,0.06), transparent);
+    border-left: 3px solid var(--accent);
+    padding: 12px 16px;
+    border-radius: 0 10px 10px 0;
+    margin-bottom: 20px;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-style: italic;
+  }
+  .motivation strong { color: var(--accent); font-style: normal; font-weight: 700; }
+
+  /* MINI CHART */
+  .mini-chart { display: flex; align-items: flex-end; gap: 3px; height: 36px; margin-top: 12px; }
+  .mini-bar { flex: 1; border-radius: 3px 3px 0 0; background: var(--surface3); min-height: 4px; transition: all 0.3s; }
+
+  /* BACKUP BUTTONS */
+  .backup-bar { display: flex; align-items: center; gap: 8px; }
+
+  .btn-export {
+    background: rgba(78,203,141,0.12);
+    color: var(--success);
+    border: 1px solid rgba(78,203,141,0.3);
+    border-radius: 8px;
+    padding: 7px 13px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: var(--font-body);
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .btn-export:hover { background: rgba(78,203,141,0.2); box-shadow: var(--shadow-sm); }
+
+  .btn-import {
+    background: rgba(108,159,248,0.1);
+    color: var(--accent3);
+    border: 1px solid rgba(108,159,248,0.3);
+    border-radius: 8px;
+    padding: 7px 13px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: var(--font-body);
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .btn-import:hover { background: rgba(108,159,248,0.18); box-shadow: var(--shadow-sm); }
+
+  .last-saved {
+    font-size: 0.62rem;
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+    white-space: nowrap;
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 20px;
+    font-size: 0.78rem;
+    color: var(--text);
+    z-index: 9999;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.35s cubic-bezier(0.34,1.56,0.64,1);
+    pointer-events: none;
+    box-shadow: var(--shadow-lg);
+    font-weight: 600;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.success { border-color: rgba(106,170,132,0.4); color: var(--success); }
+  .toast.error { border-color: rgba(194,90,90,0.4); color: var(--danger); }
+
+  /* WARNING BANNER */
+  .data-warning {
+    background: rgba(232,197,71,0.04);
+    border-bottom: 1px solid rgba(232,197,71,0.1);
+    padding: 7px 32px;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 500;
+  }
+  .data-warning strong { color: var(--warn); }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-dim);
+    font-size: 0.82rem;
+  }
+  .empty-state .empty-icon { font-size: 2rem; margin-bottom: 10px; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent2); }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <h1>UPSC Prelims Tracker</h1>
+    <p>CSE 2026 · Prelims + Mains Prep</p>
+  </div>
+  <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+    <div class="backup-bar">
+      <span class="last-saved" id="last-saved-label">—</span>
+      <button class="btn-export" onclick="exportData()">⬇ Export Backup</button>
+      <button class="btn-import" onclick="document.getElementById('import-file').click()">⬆ Import Backup</button>
+      <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
+    </div>
+    <div class="countdown-pill">
+      <div>
+        <div class="days" id="daysLeft">—</div>
+        <div class="label">days to Prelims</div>
+      </div>
+    </div>
+    <div class="countdown-pill">
+      <div>
+        <div class="days" id="overallPct" style="color:var(--accent3)">—%</div>
+        <div class="label">syllabus covered</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="data-warning">
+  ⚠ <strong>Data stored locally in this browser.</strong> Export a backup regularly to avoid losing progress. Clearing browser cache will erase all data.
+</div>
+
+<div class="toast" id="toast"></div>
+
+<nav class="tabs">
+  <div class="tab active" onclick="switchTab('dashboard')">📊 Dashboard</div>
+  <div class="tab" onclick="switchTab('syllabus')">📚 Syllabus Tracker</div>
+  <div class="tab" onclick="switchTab('revision')">🔁 Revision Queue</div>
+  <div class="tab" onclick="switchTab('tests')">📝 Mock Tests</div>
+  <div class="tab" onclick="switchTab('weekly')">📅 Weekly Plan</div>
+</nav>
+
+<div class="main">
+
+  <!-- ===== DASHBOARD ===== -->
+  <div class="section active" id="sec-dashboard">
+    <div class="motivation">
+      <strong>Phase 1 Active:</strong> Consolidate weak areas (Economy, Polity, Sci/Env) while maintaining daily Current Affairs. 2.5 months = ~75 days — every day counts.
+    </div>
+
+    <div class="dashboard-grid">
+      <div class="stat-card gold">
+        <div class="stat-label">Topics Completed</div>
+        <div class="stat-value" id="stat-done">0</div>
+        <div class="stat-sub">out of <span id="stat-total">0</span> total topics</div>
+        <div class="mini-chart" id="prog-chart"></div>
+      </div>
+      <div class="stat-card orange">
+        <div class="stat-label">Due for Revision</div>
+        <div class="stat-value" id="stat-due">0</div>
+        <div class="stat-sub">topics in spaced rep queue</div>
+        <div class="mini-chart" id="due-chart"></div>
+      </div>
+      <div class="stat-card blue">
+        <div class="stat-label">Mock Tests Taken</div>
+        <div class="stat-value" id="stat-tests">0</div>
+        <div class="stat-sub">avg score: <span id="stat-avg">—</span></div>
+        <div class="mini-chart" id="test-chart"></div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title"><span></span>Subject Progress</div>
+        <div id="subject-progress-bars"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span style="background:var(--danger)"></span>Weak Areas — Priority Focus</div>
+        <div id="weak-area-list"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-title"><span style="background:var(--accent3)"></span>Study Activity — Last 10 Weeks</div>
+      <div class="heatmap-grid" id="heatmap"></div>
+      <div class="legend" style="margin-top:12px;margin-bottom:0;">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--surface3)"></div>No activity</div>
+        <div class="legend-item"><div class="legend-dot" style="background:rgba(78,203,141,0.2)"></div>Light</div>
+        <div class="legend-item"><div class="legend-dot" style="background:rgba(78,203,141,0.5)"></div>Moderate</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--success)"></div>Intensive</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SYLLABUS TRACKER ===== -->
+  <div class="section" id="sec-syllabus">
+    <div class="phase-banner">
+      <div>
+        <div class="phase-name">Syllabus Tracker</div>
+        <div class="phase-desc">Mark topics as Done ✓ or Needs Revision ↺ · Each completion schedules a spaced repetition review</div>
+      </div>
+      <div class="phase-pills">
+        <div class="phase-pill">Click to cycle: Pending → Review → Done</div>
+      </div>
+    </div>
+
+    <div class="subject-tabs" id="subj-tabs"></div>
+
+    <div class="legend" style="margin-bottom:12px;">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--surface3);border:1px solid var(--border)"></div>Pending</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--medium)"></div>Needs Revision</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--success)"></div>Done</div>
+    </div>
+
+    <div class="card">
+      <div id="topic-list"></div>
+    </div>
+  </div>
+
+  <!-- ===== REVISION QUEUE ===== -->
+  <div class="section" id="sec-revision">
+    <div class="section-title">Revision <span>Queue</span></div>
+    <div class="two-col" style="margin-bottom:16px;">
+      <div class="card">
+        <div class="card-title"><span style="background:var(--danger)"></span>Overdue & Due Today</div>
+        <div class="review-queue" id="due-queue">
+          <div class="empty-state"><div class="empty-icon">🎉</div>All caught up! Mark topics as done to build your queue.</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span style="background:var(--success)"></span>Upcoming (next 7 days)</div>
+        <div class="review-queue" id="upcoming-queue">
+          <div class="empty-state"><div class="empty-icon">📋</div>No upcoming reviews yet.</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span style="background:var(--accent3)"></span>Spaced Repetition — How It Works</div>
+      <p style="font-size:0.78rem;color:var(--text-muted);line-height:1.7;">
+        When you mark a topic as <strong style="color:var(--success)">Done</strong>, it's scheduled for review at increasing intervals:<br>
+        <span style="font-family:var(--font-mono);color:var(--accent)">Day 1 → Day 3 → Day 7 → Day 14 → Day 30</span><br>
+        Each time you complete a review, the interval grows. This fights the forgetting curve and keeps Economy, Polity & other weak subjects sharp through exam day.
+      </p>
+    </div>
+  </div>
+
+  <!-- ===== MOCK TESTS ===== -->
+  <div class="section" id="sec-tests">
+    <div class="section-title">Mock Test <span>Log</span></div>
+
+    <div class="add-test-form">
+      <div class="form-group">
+        <label>Test Name</label>
+        <input type="text" id="test-name-input" placeholder="e.g. Drishti PT Sprint #3" />
+      </div>
+      <div class="form-group">
+        <label>Subject / Type</label>
+        <select id="test-type-input">
+          <option value="Full GS">Full GS</option>
+          <option value="Polity">Polity</option>
+          <option value="Economy">Economy</option>
+          <option value="History">History</option>
+          <option value="Geography">Geography</option>
+          <option value="Sci & Env">Sci & Env</option>
+          <option value="Current Affairs">Current Affairs</option>
+          <option value="CSAT">CSAT</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Score</label>
+        <input type="number" id="test-score-input" placeholder="e.g. 78" min="0" max="200" />
+      </div>
+      <div class="form-group">
+        <label>Out of</label>
+        <input type="number" id="test-max-input" placeholder="e.g. 100" value="100" min="1" />
+      </div>
+      <button class="btn-primary" onclick="addTest()">+ Add</button>
+    </div>
+
+    <div class="test-log" id="test-log">
+      <div class="empty-state"><div class="empty-icon">📝</div>No tests logged yet. Add your first mock test above!</div>
+    </div>
+  </div>
+
+  <!-- ===== WEEKLY PLAN ===== -->
+  <div class="section" id="sec-weekly">
+    <div class="section-title">10-Week <span>Study Plan</span></div>
+
+    <div class="phase-banner">
+      <div>
+        <div class="phase-name" id="current-phase-name">Phase 1: Consolidation (Weeks 1–4)</div>
+        <div class="phase-desc" id="current-phase-desc">Heavy focus on weak areas · Economy, Polity, Sci/Env · Daily Current Affairs · CSAT practice 3×/week</div>
+      </div>
+      <div class="phase-pills" id="phase-pills">
+        <div class="phase-pill active-phase" data-phase="1">Phase 1</div>
+        <div class="phase-pill" data-phase="2">Phase 2</div>
+        <div class="phase-pill" data-phase="3">Phase 3</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-title" style="justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:8px;"><span></span><span id="week-label">This Week</span></div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button class="btn-ghost" id="btn-prev-week" style="padding:4px 12px;font-size:0.75rem;">← Prev</button>
+          <button class="btn-ghost" id="btn-today-week" style="padding:4px 12px;font-size:0.75rem;">Today</button>
+          <button class="btn-ghost" id="btn-next-week" style="padding:4px 12px;font-size:0.75rem;">Next →</button>
+        </div>
+      </div>
+      <div class="week-scroll">
+        <div class="week-grid" id="week-grid"></div>
+      </div>
+    </div>
+
+    <div class="three-col">
+      <div class="card">
+        <div class="card-title"><span style="background:var(--danger)"></span>Phase 1 — Weeks 1–4</div>
+        <p style="font-size:0.76rem;color:var(--text-muted);line-height:1.8;">
+          Wk 1: Economy (GDP, Budget, Fiscal, Monetary)<br>
+          Wk 2: Economy cont. + Polity (Parliament, President)<br>
+          Wk 3: Polity (Judiciary, Federalism, Emergency)<br>
+          Wk 4: Polity wrap-up + Sci/Env foundation<br>
+          <em style="color:var(--accent)">1 Mock/week · CSAT 3×/week</em>
+        </p>
+      </div>
+      <div class="card">
+        <div class="card-title"><span style="background:var(--medium)"></span>Phase 2 — Weeks 5–8</div>
+        <p style="font-size:0.76rem;color:var(--text-muted);line-height:1.8;">
+          Wk 5: Sci/Env deep dive + History starts<br>
+          Wk 6: History Ancient/Medieval + Geography<br>
+          Wk 7: Modern History + Geography complete<br>
+          Wk 8: Geography + Schemes + Ethics intro<br>
+          <em style="color:var(--accent)">2 Mocks/week · PYQs introduced</em>
+        </p>
+      </div>
+      <div class="card">
+        <div class="card-title"><span style="background:var(--success)"></span>Phase 3 — Weeks 9–10</div>
+        <p style="font-size:0.76rem;color:var(--text-muted);line-height:1.8;">
+          Wk 9: Subject PYQ sprints, revision only<br>
+          Wk 10: Final mocks, flash notes, CA wrap-up<br>
+          No new topics after Week 8<br>
+          CSAT full paper daily<br>
+          <em style="color:var(--accent)">3 Mocks/week · Rest & confidence</em>
+        </p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ===================== DATA =====================
+const UPSC_SUBJECTS = [
+  {
+    id: 'polity', name: 'Polity & Governance', weak: true, color: '#e8c547',
+    topics: [
+      'Historical Background of Constitution', 'Preamble', 'Fundamental Rights',
+      'Directive Principles & Duties', 'Union Executive (President, PM, Cabinet)',
+      'Parliament: Structure & Functions', 'State Executive & Legislature',
+      'Judiciary: Supreme & High Courts', 'Federalism & Centre-State Relations',
+      'Emergency Provisions', 'Constitutional Bodies (EC, CAG, UPSC)',
+      'Statutory & Regulatory Bodies', 'Panchayati Raj & Urban Bodies',
+      'RTI, Citizen Charters, E-governance', 'Representation of People Act',
+      'Constitutional Amendments (Important)', 'Comparison with Other Constitutions',
+    ]
+  },
+  {
+    id: 'economy', name: 'Economy', weak: true, color: '#f07b3f',
+    topics: [
+      'National Income & GDP Concepts', 'Five Year Plans & NITI Aayog',
+      'Union Budget: Concepts & Key Terms', 'Fiscal Policy & Deficit Types',
+      'Monetary Policy & RBI', 'Banking System & Financial Inclusion',
+      'Capital Markets & SEBI', 'Inflation: Types & Measurement',
+      'Agriculture: Crops, MSP, Green Revolution', 'Land Reforms',
+      'Industrial Policy & Liberalization', 'Infrastructure: Roads, Ports, Railways',
+      'Foreign Trade & Balance of Payments', 'WTO & Trade Agreements',
+      'Poverty, Unemployment & Social Indicators', 'Government Schemes (Economic)',
+      'Direct & Indirect Taxes (GST)', 'Investment Models: PPP etc.',
+    ]
+  },
+  {
+    id: 'history', name: 'History & Culture', weak: false, color: '#6c9ff8',
+    topics: [
+      'Ancient India: Indus Valley, Vedic Period', 'Mauryan & Post-Mauryan Empire',
+      'Gupta Age & Classical Period', 'Medieval India: Delhi Sultanate',
+      'Mughal Empire & Vijayanagara', 'Bhakti & Sufi Movements',
+      'British East India Company', 'Revolts: 1857 & Early Resistance',
+      'Indian National Congress & Freedom Movement', 'Gandhi & Mass Movements',
+      'Subhash Chandra Bose & Other Leaders', 'Partition & Independence',
+      'Art: Sculpture, Painting, Dance Forms', 'Architecture: Temples, Mosques, Forts',
+      'Literature, Languages & Scripts', 'Post-independence: Major Events',
+    ]
+  },
+  {
+    id: 'geography', name: 'Geography', weak: false, color: '#4ecb8d',
+    topics: [
+      'Physical Geography: Landforms & Geomorphology', 'Climate: Monsoon, Seasons',
+      'Drainage System: Rivers & Watersheds', 'Soils of India',
+      'Natural Vegetation & Forests', 'Agriculture: Crops & Regions',
+      'Minerals & Energy Resources', 'Industries: Location Factors',
+      'Transport & Trade Routes', 'Population & Urbanization',
+      'World Physical Geography', 'World Climate Zones',
+      'Ocean Currents & Maritime Geography', 'Important Geographic Phenomena (Earthquakes, Cyclones)',
+      'Places in News (Geo)', 'Mapping: Important locations',
+    ]
+  },
+  {
+    id: 'scienv', name: 'Science & Environment', weak: true, color: '#b567da',
+    topics: [
+      'Basics of Physics (Force, Motion, Optics)', 'Basics of Chemistry (Periodic Table, Reactions)',
+      'Biology: Cell, Genetics, Diseases', 'Space Technology (ISRO Missions)',
+      'Biotechnology & GMOs', 'Nanotechnology & Robotics',
+      'IT & Cyber Security', 'Nuclear Technology',
+      'Environment: Biodiversity & Ecosystems', 'Climate Change & Global Warming',
+      'Environmental Laws & Conventions', 'Pollution: Types & Control',
+      'Environmental Impact Assessment', 'Conservation: National Parks & Wildlife',
+      'Disaster Management: Types & Frameworks', 'NDMA & Disaster Laws',
+    ]
+  },
+  {
+    id: 'ethics', name: 'Ethics (GS4)', weak: false, color: '#f25c5c',
+    topics: [
+      'Ethics: Essence, Determinants, Consequences', 'Attitude & Behaviour',
+      'Emotional Intelligence', 'Foundational Values for Civil Services',
+      'Moral Thinkers: Indian (Gandhi, Ambedkar)', 'Moral Thinkers: Western',
+      'Public Service Values & Ethics in Administration', 'Probity in Governance',
+      'RTI & Transparency', 'Corporate Governance',
+      'Case Studies: Approach & Framework',
+    ]
+  },
+  {
+    id: 'ca', name: 'Current Affairs', weak: true, color: '#aaaaaa',
+    topics: [
+      'International Relations & Diplomacy', 'India\'s Neighbourhood Policy',
+      'Important International Organizations', 'Government Schemes (Recent)',
+      'Economic Developments (2024–25)', 'Science & Tech News',
+      'Environment in News', 'Awards, Summits & Reports',
+      'Sports & Cultural Events', 'Persons & Places in News',
+    ]
+  },
+  {
+    id: 'csat', name: 'CSAT', weak: true, color: '#7aabff',
+    topics: [
+      'Reading Comprehension Techniques', 'Verbal Analogies & Vocabulary',
+      'Basic Arithmetic (Number Systems)', 'Data Interpretation (Charts, Tables)',
+      'Logical Reasoning (Puzzles, Sequences)', 'Analytical Reasoning',
+      'Decision Making & Problem Solving', 'General Mental Ability',
+    ]
+  },
+];
+
+const INTERVALS = [1, 3, 7, 14, 30]; // spaced rep days
+
+// State
+let state = {
+  topics: {}, // { topicKey: { status: 'pending'|'review'|'done', doneDate, revisionCount, nextReview } }
+  tests: [],  // { name, type, score, max, date }
+  heatmap: {}, // { 'YYYY-MM-DD': level }
+  weekSlots: {}, // { 'phaseN_daySlotKey': true }
+  activeSubject: 'polity',
+  activePhase: 1,
+};
+
+function showToast(msg, type) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast ' + (type || '');
+  t.classList.add('show');
+  setTimeout(function() { t.classList.remove('show'); }, 3000);
+}
+
+function updateLastSaved() {
+  var ts = localStorage.getItem('upsc_tracker_saved_at');
+  var el = document.getElementById('last-saved-label');
+  if (!el) return;
+  if (!ts) { el.textContent = 'Not saved yet'; return; }
+  var d = new Date(parseInt(ts));
+  var now = new Date();
+  var mins = Math.floor((now - d) / 60000);
+  if (mins < 1) el.textContent = 'Saved just now';
+  else if (mins < 60) el.textContent = 'Saved ' + mins + 'm ago';
+  else el.textContent = 'Saved ' + Math.floor(mins/60) + 'h ago';
+}
+
+function save() {
+  try {
+    localStorage.setItem('upsc_tracker_v2', JSON.stringify(state));
+    localStorage.setItem('upsc_tracker_saved_at', Date.now().toString());
+    updateLastSaved();
+  } catch(e) {
+    showToast('⚠ Save failed — storage may be full', 'error');
+  }
+}
+
+function exportData() {
+  try {
+    var dataStr = JSON.stringify(state, null, 2);
+    var blob = new Blob([dataStr], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    var dateStr2 = today();
+    a.href = url;
+    a.download = 'upsc-tracker-backup-' + dateStr2 + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('✓ Backup exported successfully', 'success');
+    localStorage.setItem('upsc_tracker_last_export', Date.now().toString());
+  } catch(e) {
+    showToast('Export failed', 'error');
+  }
+}
+
+function importData(event) {
+  var file = event.target.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      var imported = JSON.parse(e.target.result);
+      // Validate it looks like our data
+      if (typeof imported !== 'object' || imported === null) throw new Error('Invalid');
+      state = imported;
+      // Re-apply type safety
+      state.activePhase = parseInt(state.activePhase) || 1;
+      state.weekOffset = parseInt(state.weekOffset) || 0;
+      state.planStartISO = '2026-03-09';
+      if (!state.topics) state.topics = {};
+      if (!state.tests) state.tests = [];
+      if (!state.heatmap) state.heatmap = {};
+      if (!state.weekSlots) state.weekSlots = {};
+      if (!state.activeSubject) state.activeSubject = 'polity';
+      save();
+      refreshAll();
+      showToast('✓ Backup imported — all progress restored', 'success');
+    } catch(err) {
+      showToast('⚠ Invalid backup file', 'error');
+    }
+    // Reset file input so same file can be imported again if needed
+    event.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+function load() {
+  try {
+    const saved = localStorage.getItem('upsc_tracker_v2');
+    if (saved) state = JSON.parse(saved);
+  } catch(e) {}
+  // Ensure correct types
+  state.activePhase = parseInt(state.activePhase) || 1;
+  state.weekOffset = parseInt(state.weekOffset) || 0;
+  state.planStartISO = '2026-03-09'; // fixed anchor — Mon 9 Mar 2026
+  if (!state.topics) state.topics = {};
+  if (!state.tests) state.tests = [];
+  if (!state.heatmap) state.heatmap = {};
+  if (!state.weekSlots) state.weekSlots = {};
+  if (!state.activeSubject) state.activeSubject = 'polity';
+}
+
+// ===================== UTILS =====================
+function today() {
+  const d = new Date();
+  const yr = d.getFullYear();
+  const mo = String(d.getMonth() + 1).padStart(2, '0');
+  const dy = String(d.getDate()).padStart(2, '0');
+  return `${yr}-${mo}-${dy}`;
+}
+
+function topicKey(subjectId, topicName) {
+  return `${subjectId}::${topicName}`;
+}
+
+function getTopicData(subjectId, topicName) {
+  const key = topicKey(subjectId, topicName);
+  return state.topics[key] || { status: 'pending', revisionCount: 0 };
+}
+
+function setTopicData(subjectId, topicName, data) {
+  const key = topicKey(subjectId, topicName);
+  state.topics[key] = { ...getTopicData(subjectId, topicName), ...data };
+  save();
+}
+
+function cycleTopicStatus(subjectId, topicName) {
+  const td = getTopicData(subjectId, topicName);
+  let newStatus;
+  if (td.status === 'pending') newStatus = 'review';
+  else if (td.status === 'review') newStatus = 'done';
+  else newStatus = 'pending';
+
+  const update = { status: newStatus };
+
+  if (newStatus === 'done' && !td.doneDate) {
+    // First time marking done — set up spaced rep schedule
+    update.doneDate = today();
+    update.revisionCount = 1;
+    const nextDate = new Date();
+    nextDate.setDate(nextDate.getDate() + INTERVALS[0]); // Day +1 for first review
+    update.nextReview = (()=>{const _d=nextDate,_yr=_d.getFullYear(),_mo=String(_d.getMonth()+1).padStart(2,"0"),_dy=String(_d.getDate()).padStart(2,"0");return _yr+"-"+_mo+"-"+_dy})();
+    state.heatmap[today()] = Math.min((state.heatmap[today()] || 0) + 1, 4);
+  } else if (newStatus === 'done' && td.doneDate) {
+    // Already done before — just restore done status, don't touch revisionCount or nextReview
+    // (user cycled back through pending/review and returned to done)
+  } else if (newStatus === 'pending') {
+    // Resetting — clear the schedule entirely
+    update.doneDate = null;
+    update.revisionCount = 0;
+    update.nextReview = null;
+  }
+
+  setTopicData(subjectId, topicName, update);
+  refreshAll();
+}
+
+function markReviewDone(subjectId, topicName) {
+  const td = getTopicData(subjectId, topicName);
+  const newCount = (td.revisionCount || 0) + 1;
+  const interval = INTERVALS[Math.min(newCount, INTERVALS.length - 1)];
+  const nextDate = new Date();
+  nextDate.setDate(nextDate.getDate() + interval);
+  setTopicData(subjectId, topicName, {
+    revisionCount: newCount,
+    nextReview: (()=>{const _d=nextDate,_yr=_d.getFullYear(),_mo=String(_d.getMonth()+1).padStart(2,"0"),_dy=String(_d.getDate()).padStart(2,"0");return _yr+"-"+_mo+"-"+_dy})(),
+    doneDate: today(),
+  });
+  state.heatmap[today()] = Math.min((state.heatmap[today()] || 0) + 1, 4);
+  save();
+  refreshAll();
+}
+
+// ===================== RENDER FUNCTIONS =====================
+
+function renderDashboard() {
+  // Count stats
+  let totalTopics = 0, doneCnt = 0, dueCnt = 0;
+  UPSC_SUBJECTS.forEach(s => {
+    s.topics.forEach(t => {
+      totalTopics++;
+      const td = getTopicData(s.id, t);
+      if (td.status === 'done') doneCnt++;
+      if (td.status === 'done' && td.nextReview && td.nextReview <= today()) dueCnt++;
+    });
+  });
+
+  document.getElementById('stat-done').textContent = doneCnt;
+  document.getElementById('stat-total').textContent = totalTopics;
+  document.getElementById('stat-due').textContent = dueCnt;
+  document.getElementById('stat-tests').textContent = state.tests.length;
+  document.getElementById('overallPct').textContent = Math.round((doneCnt / totalTopics) * 100) + '%';
+
+  // avg score
+  if (state.tests.length > 0) {
+    const avg = state.tests.reduce((a, b) => a + (b.score / b.max * 100), 0) / state.tests.length;
+    document.getElementById('stat-avg').textContent = Math.round(avg) + '%';
+  }
+
+  // Subject progress bars
+  const pbEl = document.getElementById('subject-progress-bars');
+  pbEl.innerHTML = '';
+  UPSC_SUBJECTS.forEach(s => {
+    const total = s.topics.length;
+    const done = s.topics.filter(t => getTopicData(s.id, t).status === 'done').length;
+    const pct = Math.round((done / total) * 100);
+    const fillColor = pct >= 70 ? 'var(--success)' : pct >= 40 ? 'var(--medium)' : 'var(--danger)';
+    pbEl.innerHTML += `
+      <div class="subject-row">
+        <div class="subject-row-header">
+          <span class="subject-name">${s.name}${s.weak ? ' <span class="weak-tag">WEAK</span>' : ''}</span>
+          <div class="subject-meta">
+            <span style="font-family:var(--font-mono)">${done}/${total}</span>
+            <span style="color:${fillColor}">${pct}%</span>
+          </div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" style="width:${pct}%;background:${fillColor}"></div>
+        </div>
+      </div>
+    `;
+  });
+
+  // Weak area list
+  const waEl = document.getElementById('weak-area-list');
+  const weakSubjects = UPSC_SUBJECTS.filter(s => s.weak);
+  waEl.innerHTML = '';
+  weakSubjects.forEach(s => {
+    const pending = s.topics.filter(t => getTopicData(s.id, t).status === 'pending').length;
+    const review = s.topics.filter(t => getTopicData(s.id, t).status === 'review').length;
+    waEl.innerHTML += `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)">
+        <div>
+          <div style="font-size:0.82rem;font-weight:500;color:${s.color}">${s.name}</div>
+          <div style="font-size:0.7rem;color:var(--text-muted);margin-top:2px">${pending} pending · ${review} needs revision</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:0.72rem;color:var(--danger)">${pending + review} remaining</div>
+        </div>
+      </div>
+    `;
+  });
+
+  // Heatmap
+  renderHeatmap();
+}
+
+function renderHeatmap() {
+  const hm = document.getElementById('heatmap');
+  hm.innerHTML = '';
+  const todayStr = today();
+  // 70 days = 10 weeks
+  for (let w = 0; w < 10; w++) {
+    const weekEl = document.createElement('div');
+    weekEl.className = 'heatmap-week';
+    weekEl.style.display = 'grid';
+    weekEl.style.gap = '4px';
+    for (let d = 0; d < 7; d++) {
+      const offset = (9 - w) * 7 + (6 - d);
+      const date = new Date();
+      date.setDate(date.getDate() - offset);
+      const dateStr = (()=>{const _d=date,_yr=_d.getFullYear(),_mo=String(_d.getMonth()+1).padStart(2,"0"),_dy=String(_d.getDate()).padStart(2,"0");return _yr+"-"+_mo+"-"+_dy})();
+      const level = state.heatmap[dateStr] || 0;
+      const levelClass = level === 0 ? '' : level <= 1 ? 'l1' : level <= 2 ? 'l2' : level <= 3 ? 'l3' : 'l4';
+      const dayEl = document.createElement('div');
+      dayEl.className = `heatmap-day ${levelClass} ${dateStr === todayStr ? 'today' : ''}`;
+      dayEl.title = dateStr + (level ? ` · ${level} topics completed` : ' · No activity');
+      weekEl.appendChild(dayEl);
+    }
+    hm.appendChild(weekEl);
+  }
+}
+
+function renderSyllabus() {
+  // Subject tabs
+  const tabs = document.getElementById('subj-tabs');
+  tabs.innerHTML = '';
+  UPSC_SUBJECTS.forEach(s => {
+    const btn = document.createElement('button');
+    btn.className = `subj-btn ${s.weak ? 'weak-subj' : ''} ${s.id === state.activeSubject ? 'active' : ''}`;
+    btn.textContent = s.name;
+    btn.addEventListener('click', () => { state.activeSubject = s.id; renderSyllabus(); });
+    tabs.appendChild(btn);
+  });
+
+  // Topics
+  const subject = UPSC_SUBJECTS.find(s => s.id === state.activeSubject);
+  const list = document.getElementById('topic-list');
+  list.innerHTML = '';
+
+  const grid = document.createElement('div');
+  grid.className = 'topic-grid';
+
+  subject.topics.forEach(t => {
+    const td = getTopicData(subject.id, t);
+    const statusIcon = td.status === 'done' ? '✓' : td.status === 'review' ? '↺' : '';
+    const itemClass = td.status === 'done' ? 'done' : td.status === 'review' ? 'review' : '';
+    const revText = td.revisionCount > 0 ? `×${td.revisionCount}` : '';
+    const nextText = td.nextReview ? `Next: ${td.nextReview}` : '';
+
+    const item = document.createElement('div');
+    item.className = `topic-item ${itemClass}`;
+
+    const checkbox = document.createElement('div');
+    checkbox.className = 'topic-checkbox';
+    checkbox.textContent = statusIcon;
+
+    const label = document.createElement('div');
+    label.className = 'topic-label';
+    label.textContent = t;
+
+    const actions = document.createElement('div');
+    actions.className = 'topic-actions';
+    const rev = document.createElement('span');
+    rev.className = 'revision-count';
+    rev.textContent = revText + (revText && nextText ? ' · ' : '') + nextText;
+    actions.appendChild(rev);
+
+    item.appendChild(checkbox);
+    item.appendChild(label);
+    item.appendChild(actions);
+
+    item.addEventListener('click', () => {
+      cycleTopicStatus(subject.id, t);
+    });
+
+    grid.appendChild(item);
+  });
+
+  list.appendChild(grid);
+}
+
+function renderRevisionQueue() {
+  const dueQ = document.getElementById('due-queue');
+  const upcomingQ = document.getElementById('upcoming-queue');
+  const todayStr = today();
+  const in7 = new Date(); in7.setDate(in7.getDate() + 7);
+  const in7Str = (() => { const yr=in7.getFullYear(), mo=String(in7.getMonth()+1).padStart(2,'0'), dy=String(in7.getDate()).padStart(2,'0'); return `${yr}-${mo}-${dy}`; })();
+
+  const dueItems = [], upcomingItems = [];
+
+  UPSC_SUBJECTS.forEach(s => {
+    s.topics.forEach(t => {
+      const td = getTopicData(s.id, t);
+      if (td.status === 'done' && td.nextReview) {
+        if (td.nextReview <= todayStr) dueItems.push({ s, t, td });
+        else if (td.nextReview <= in7Str) upcomingItems.push({ s, t, td });
+      }
+    });
+  });
+
+  dueItems.sort((a, b) => a.td.nextReview.localeCompare(b.td.nextReview));
+  upcomingItems.sort((a, b) => a.td.nextReview.localeCompare(b.td.nextReview));
+
+  if (dueItems.length === 0) {
+    dueQ.innerHTML = '<div class="empty-state"><div class="empty-icon">🎉</div>All caught up!</div>';
+  } else {
+    dueQ.innerHTML = '';
+    dueItems.forEach(function(item) {
+      var s = item.s, t = item.t, td = item.td;
+      var card = document.createElement('div');
+      card.className = 'review-card';
+      var inner = document.createElement('div');
+      inner.innerHTML = '<div class="topic">' + t + '</div><div class="subject">' + s.name + ' · <span style="font-family:var(--font-mono);font-size:0.65rem;color:var(--text-dim)">×' + (td.revisionCount || 1) + ' revision' + ((td.revisionCount||1)>1?'s':'') + ' · next in ' + INTERVALS[Math.min(td.revisionCount||1, INTERVALS.length-1)] + 'd after done</span></div>';
+      var tag = document.createElement('span');
+      tag.className = 'due-tag ' + (td.nextReview < todayStr ? 'overdue' : 'today');
+      tag.textContent = td.nextReview < todayStr ? 'OVERDUE' : 'TODAY';
+      var btn = document.createElement('button');
+      btn.className = 'review-done-btn';
+      btn.textContent = 'Done ✓';
+      (function(sid, tn) { btn.addEventListener('click', function() { markReviewDone(sid, tn); }); })(s.id, t);
+      card.appendChild(inner);
+      card.appendChild(tag);
+      card.appendChild(btn);
+      dueQ.appendChild(card);
+    });
+  }
+
+  if (upcomingItems.length === 0) {
+    upcomingQ.innerHTML = '<div class="empty-state"><div class="empty-icon">📋</div>No upcoming reviews yet.</div>';
+  } else {
+    upcomingQ.innerHTML = '';
+    upcomingItems.forEach(function(item) {
+      var s = item.s, t = item.t, td = item.td;
+      var card = document.createElement('div');
+      card.className = 'review-card';
+      var inner = document.createElement('div');
+      inner.innerHTML = '<div class="topic">' + t + '</div><div class="subject">' + s.name + ' · <span style="font-family:var(--font-mono);font-size:0.65rem;color:var(--text-dim)">×' + (td.revisionCount||1) + ' revision' + ((td.revisionCount||1)>1?'s':'') + '</span></div>';
+      var tag = document.createElement('span');
+      tag.className = 'due-tag soon';
+      tag.textContent = td.nextReview;
+      card.appendChild(inner);
+      card.appendChild(tag);
+      upcomingQ.appendChild(card);
+    });
+  }
+}
+
+function renderTests() {
+  const log = document.getElementById('test-log');
+  if (state.tests.length === 0) {
+    log.innerHTML = '<div class="empty-state"><div class="empty-icon">📝</div>No tests logged yet. Add your first mock test above!</div>';
+    return;
+  }
+  log.innerHTML = [...state.tests].reverse().map((t, i) => {
+    const pct = Math.round((t.score / t.max) * 100);
+    const cls = pct >= 65 ? 'good' : pct >= 45 ? 'mid' : 'low';
+    return `
+      <div class="test-entry">
+        <div class="test-date">${t.date}</div>
+        <div>
+          <div class="test-name">${t.name}</div>
+        </div>
+        <span class="test-tag">${t.type}</span>
+        <div class="test-score ${cls}">${t.score}/${t.max}</div>
+        <div class="test-pct">${pct}%</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function addTest() {
+  const name = document.getElementById('test-name-input').value.trim() || 'Mock Test';
+  const type = document.getElementById('test-type-input').value;
+  const score = parseFloat(document.getElementById('test-score-input').value);
+  const max = parseFloat(document.getElementById('test-max-input').value) || 100;
+  if (isNaN(score)) { alert('Please enter a score'); return; }
+  state.tests.push({ name, type, score, max, date: today() });
+  document.getElementById('test-name-input').value = '';
+  document.getElementById('test-score-input').value = '';
+  save();
+  refreshAll();
+}
+
+function getWeekMonday(offsetWeeks) {
+  // Get Monday of the current week, then shift by offsetWeeks
+  var now = new Date();
+  var day = now.getDay(); // 0=Sun,1=Mon...
+  var diff = (day === 0) ? -6 : 1 - day; // shift to Monday
+  var monday = new Date(now);
+  monday.setDate(now.getDate() + diff + (offsetWeeks * 7));
+  monday.setHours(0,0,0,0);
+  return monday;
+}
+
+function formatDate(d) {
+  var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return d.getDate() + ' ' + months[d.getMonth()];
+}
+
+function dateStr(d) {
+  const yr = d.getFullYear(), mo = String(d.getMonth()+1).padStart(2,'0'), dy = String(d.getDate()).padStart(2,'0');
+  return `${yr}-${mo}-${dy}`;
+}
+
+function renderWeeklyPlan() {
+  const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+  // ── 70-DAY MASTER PLAN ──────────────────────────────────────────────────────
+  // Indexed as DAY_PLAN[weekIndex][dayIndex] (weekIndex 0–9, dayIndex 0–6)
+  // Each day: array of {c: colorClass, l: label}
+  // Strategy: Toppers (Roman Saini, Gaurav Agarwal, Ira Singhal) recommend:
+  //   Phase 1 (Wk 1-4): New study of weak topics + daily CA + CSAT 3x/wk
+  //   Phase 2 (Wk 5-8): Subject-wise revision + PYQs + 2 mocks/wk
+  //   Phase 3 (Wk 9-10): Only revision sprints + 3 mocks/wk + CSAT daily
+  // CA = 1 hr daily every weekday (non-negotiable per all toppers)
+  // ────────────────────────────────────────────────────────────────────────────
+
+  const DAY_PLAN = [
+    // ══════════ WEEK 1 — Economy Foundation (weakest subject first) ══════════
+    [
+      [{c:'economy',l:'Economy: National Income, GDP, GNP concepts'},{c:'ca',l:'Current Affairs – 1hr (The Hindu/Drishti)'},{c:'csat',l:'CSAT: Reading Comprehension – 20 Qs'}],
+      [{c:'economy',l:'Economy: Five Year Plans, NITI Aayog, Planning Commission'},{c:'ca',l:'Current Affairs – 1hr'},{c:'polity',l:'Polity: Preamble, Sources of Constitution'}],
+      [{c:'economy',l:'Economy: Union Budget – Revenue vs Capital, Deficit types'},{c:'ca',l:'Current Affairs – 1hr'},{c:'csat',l:'CSAT: Basic Arithmetic – Number Systems'}],
+      [{c:'economy',l:'Economy: Fiscal Policy – FRBM Act, types of deficits'},{c:'ca',l:'Current Affairs – 1hr'},{c:'polity',l:'Polity: Fundamental Rights – Art 12–35'}],
+      [{c:'economy',l:'Economy: Monetary Policy – RBI, tools, repo/reverse repo'},{c:'ca',l:'Current Affairs – 1hr'},{c:'csat',l:'CSAT: Data Interpretation – Charts & Graphs'}],
+      [{c:'economy',l:'Economy: Week 1 Revision – GDP, Budget, Fiscal, Monetary'},{c:'polity',l:'Polity: Directive Principles & Fundamental Duties'},{c:'ca',l:'Weekly CA Revision – compile notes'}],
+      [{c:'rest',l:'Mock Test #1 – Full GS Paper (100 Qs) 📝'},{c:'ca',l:'Error Analysis – mark weak topics'},{c:'rest',l:'Rest & light reading 🌿'}],
+    ],
+    // ══════════ WEEK 2 — Economy continued + Polity Foundation ══════════
+    [
+      [{c:'economy',l:'Economy: Banking System – Scheduled banks, RBI functions, NPA'},{c:'ca',l:'Current Affairs – 1hr'},{c:'csat',l:'CSAT: Logical Reasoning – Analogies & Series'}],
+      [{c:'economy',l:'Economy: Capital Markets – SEBI, types of markets, FII/FDI'},{c:'ca',l:'Current Affairs – 1hr'},{c:'polity',l:'Polity: Parliament – Lok Sabha, Rajya Sabha, composition'}],
+      [{c:'economy',l:'Economy: Inflation – types, CPI, WPI, measurement'},{c:'ca',l:'Current Affairs – 1hr'},{c:'csat',l:'CSAT: Analytical Reasoning – Puzzles'}],
+      [{c:'economy',l:'Economy: Agriculture – Cropping patterns, Green Revolution, MSP'},{c:'ca',l:'Current Affairs – 1hr'},{c:'polity',l:'Polity: Parliament – Lawmaking, Sessions, Committees'}],
+      [{c:'economy',l:'Economy: Land Reforms – Zamindari abolition, ceiling laws, PURA'},{c:'ca',l:'Current Affairs – 1hr'},{c:'csat',l:'CSAT: Decision Making – 20 Qs'}],
+      [{c:'economy',l:'Economy: Wk 2 Revision – Banking, Inflation, Agri, Capital Markets'},{c:'polity',l:'Polity: President – election, powers, ordinance'},{c:'ca',l:'Weekly CA Revision'}],
+      [{c:'rest',l:'Mock Test #2 – Economy focused (50 Qs) 📝'},{c:'ca',l:'Error Analysis'},{c:'rest',l:'Rest 🌿'}],
+    ],
+    // ══════════ WEEK 3 — Polity Deep Dive ══════════
+    [
+      [{c:'polity',l:'Polity: Prime Minister & Council of Ministers – Art 74, 75'},{c:'ca',l:'Current Affairs – 1hr'},{c:'csat',l:'CSAT: Reading Comprehension – 25 Qs'}],
+      [{c:'polity',l:'Polity: Supreme Court – composition, jurisdiction, writs'},{c:'ca',l:'Current Affairs – 1hr'},{c:'economy',l:'Economy: Industrial Policy – LPG reforms, 1991 significance'}],
+      [{c:'polity',l:'Polity: High Courts, Subordinate Courts, Tribunals'},{c:'ca',l:'Current Affairs – 1hr'},{c:'csat',l:'CSAT: Arithmetic – Percentages, Ratios, Profit-Loss'}],
+      [{c:'polity',l:'Polity: Federalism – Centre-State relations, Art 245–263'},{c:'ca',l:'Current Affairs – 1hr'},{c:'economy',l:'Economy: Infrastructure – Roads, Railways, Ports, Airports'}],
+      [{c:'polity',l:'Polity: Emergency Provisions – Art 352, 356, 360'},{c:'ca',l:'Current Affairs – 1hr'},{c:'csat',l:'CSAT: Mental Ability – Odd one out, Syllogisms'}],
+      [{c:'polity',l:'Polity: Wk 3 Revision – Exec, Judiciary, Federalism, Emergency'},{c:'economy',l:'Economy: Investment Models – PPP, FDI policy'},{c:'ca',l:'Weekly CA Revision'}],
+      [{c:'rest',l:'Mock Test #3 – Polity focused (50 Qs) 📝'},{c:'ca',l:'Error Analysis'},{c:'rest',l:'Rest 🌿'}],
+    ],
+    // ══════════ WEEK 4 — Science & Environment + Polity wrap-up ══════════
+    [
+      [{c:'polity',l:'Polity: Constitutional Bodies – Election Commission, CAG, UPSC'},{c:'ca',l:'Current Affairs – 1hr'},{c:'csat',l:'CSAT: Data Sufficiency – 20 Qs'}],
+      [{c:'polity',l:'Polity: Statutory Bodies – NHRC, CIC, CBI, NIA, RERA'},{c:'ca',l:'Current Affairs – 1hr'},{c:'scienv',l:'Sci/Env: Basics of Physics – Force, Motion, Sound, Light'}],
+      [{c:'polity',l:'Polity: Panchayati Raj – 73rd, 74th Amendment, PESA'},{c:'ca',l:'Current Affairs – 1hr'},{c:'csat',l:'CSAT: Reading Comprehension – 25 Qs'}],
+      [{c:'scienv',l:'Sci/Env: Basics of Chemistry – Periodic Table, Acids, Metals'},{c:'ca',l:'Current Affairs – 1hr'},{c:'polity',l:'Polity: RTI, Citizens Charters, E-governance'}],
+      [{c:'scienv',l:'Sci/Env: Biology – Cell, Genetics, DNA, Diseases'},{c:'ca',l:'Current Affairs – 1hr'},{c:'csat',l:'CSAT: Mock Paper – 80 Qs timed'}],
+      [{c:'polity',l:'Polity: Full Revision – Constitution, Parliament, Exec, Bodies'},{c:'scienv',l:'Sci/Env: Space Tech – ISRO missions, satellites, launch vehicles'},{c:'ca',l:'Monthly CA Consolidation (Week 1–4)'}],
+      [{c:'rest',l:'Mock Test #4 – Full GS (100 Qs) 📝'},{c:'ca',l:'Deep Error Analysis – categorise mistakes'},{c:'rest',l:'Rest 🌿'}],
+    ],
+    // ══════════ WEEK 5 — Science & Environment Deep Dive ══════════
+    [
+      [{c:'scienv',l:'Sci/Env: Biotechnology – GMOs, stem cells, CRISPR, cloning'},{c:'ca',l:'Current Affairs – 1hr'},{c:'csat',l:'CSAT: Logical Reasoning – Blood relations, Direction'}],
+      [{c:'scienv',l:'Sci/Env: Nanotechnology, Robotics, 3D Printing, Drones'},{c:'ca',l:'Current Affairs – 1hr'},{c:'history',l:'History: Indus Valley Civilisation – features, trade, decline'}],
+      [{c:'scienv',l:'Sci/Env: IT & Cyber Security – Encryption, dark web, cyber threats'},{c:'ca',l:'Current Affairs – 1hr'},{c:'csat',l:'CSAT: Arithmetic – Time-Speed-Distance, Work'}],
+      [{c:'scienv',l:'Sci/Env: Nuclear Technology – fission/fusion, reactors, CTBT'},{c:'ca',l:'Current Affairs – 1hr'},{c:'history',l:'History: Vedic Age – Early & Later Vedic, Upanishads'}],
+      [{c:'scienv',l:'Sci/Env: Biodiversity – Hotspots, IUCN categories, Biosphere Reserves'},{c:'ca',l:'Current Affairs – 1hr'},{c:'csat',l:'CSAT: Data Interpretation – Tables & Caselets'}],
+      [{c:'scienv',l:'Sci/Env: Climate Change – GHGs, Paris Agreement, IPCC, carbon credits'},{c:'history',l:'History: Mauryan Empire – Chandragupta, Ashoka, Arthashastra'},{c:'ca',l:'Weekly CA Revision'}],
+      [{c:'rest',l:'Mock Test #5 – Science & Env focused 📝'},{c:'ca',l:'Error Analysis'},{c:'rest',l:'Rest 🌿'}],
+    ],
+    // ══════════ WEEK 6 — History: Ancient + Medieval + Geography starts ══════════
+    [
+      [{c:'history',l:'History: Post-Mauryan – Kushanas, Satavahanas, Sangam Age'},{c:'ca',l:'Current Affairs – 1hr'},{c:'csat',l:'CSAT: Reading Comprehension – 30 Qs'}],
+      [{c:'history',l:'History: Gupta Age – administration, science, literature, art'},{c:'ca',l:'Current Affairs – 1hr'},{c:'scienv',l:'Sci/Env: Environmental Laws – EPA, Forest Act, Wildlife Act'}],
+      [{c:'history',l:'History: Delhi Sultanate – Slave, Khilji, Tughlaq dynasties'},{c:'ca',l:'Current Affairs – 1hr'},{c:'csat',l:'CSAT: Logical Reasoning – Coding-Decoding'}],
+      [{c:'history',l:'History: Mughal Empire – Akbar, Aurangzeb, decline factors'},{c:'ca',l:'Current Affairs – 1hr'},{c:'scienv',l:'Sci/Env: Pollution – Air, Water, Soil, Noise – control measures'}],
+      [{c:'history',l:'History: Bhakti & Sufi Movements – key saints, significance'},{c:'ca',l:'Current Affairs – 1hr'},{c:'csat',l:'CSAT: Mock Paper – 80 Qs timed'}],
+      [{c:'history',l:'History: Medieval Revision + Art & Architecture – temples, mosques'},{c:'geo',l:'Geography: Interior of Earth – layers, plate tectonics, earthquakes'},{c:'ca',l:'Weekly CA Revision'}],
+      [{c:'rest',l:'Mock Test #6 – Full GS (100 Qs) 📝'},{c:'ca',l:'Error Analysis'},{c:'rest',l:'Rest 🌿'}],
+    ],
+    // ══════════ WEEK 7 — Modern History + Geography ══════════
+    [
+      [{c:'history',l:'History: British East India Company – Plassey, Buxar, expansion'},{c:'ca',l:'Current Affairs – 1hr'},{c:'csat',l:'CSAT: Arithmetic – Simple & Compound Interest'}],
+      [{c:'history',l:'History: 1857 Revolt – causes, course, consequences, leaders'},{c:'ca',l:'Current Affairs – 1hr'},{c:'geo',l:'Geography: Landforms – Mountains, Plateaus, Plains, Valleys'}],
+      [{c:'history',l:'History: Indian National Congress – formation, moderates vs extremists'},{c:'ca',l:'Current Affairs – 1hr'},{c:'csat',l:'CSAT: Data Interpretation – Bar & Pie Charts'}],
+      [{c:'history',l:'History: Gandhi – Champaran, Non-Cooperation, Civil Disobedience, Quit India'},{c:'ca',l:'Current Affairs – 1hr'},{c:'geo',l:'Geography: Indian Rivers – Himalayan vs Peninsular, drainage systems'}],
+      [{c:'history',l:'History: Subhas Bose, Bhagat Singh, Ambedkar – revolutionary movements'},{c:'ca',l:'Current Affairs – 1hr'},{c:'csat',l:'CSAT: Mental Ability – Ranking, Seating Arrangement'}],
+      [{c:'history',l:'History: Partition & Independence – Cabinet Mission, Mountbatten Plan'},{c:'geo',l:'Geography: Climate of India – Monsoon mechanism, seasons, Koppen'},{c:'ca',l:'Weekly CA Revision + Monthly Consolidation'}],
+      [{c:'rest',l:'Mock Test #7 – History & Geography (60 Qs) 📝'},{c:'ca',l:'Error Analysis'},{c:'rest',l:'Rest 🌿'}],
+    ],
+    // ══════════ WEEK 8 — Geography Deep Dive + Schemes + Ethics ══════════
+    [
+      [{c:'geo',l:'Geography: Soils of India – types, distribution, degradation'},{c:'ca',l:'Current Affairs – 1hr'},{c:'csat',l:'CSAT: Reading Comprehension – 30 Qs'}],
+      [{c:'geo',l:'Geography: Natural Vegetation & Forests – types, deforestation'},{c:'ca',l:'Current Affairs – 1hr'},{c:'economy',l:'Economy: Poverty & Unemployment – measures, MGNREGA, schemes'}],
+      [{c:'geo',l:'Geography: World Geography – Continents, Oceans, major rivers'},{c:'ca',l:'Current Affairs – 1hr'},{c:'csat',l:'CSAT: Logical Reasoning – Venn Diagrams, Syllogisms'}],
+      [{c:'geo',l:'Geography: Ocean Currents, Cyclones, Tsunamis, Volcanoes'},{c:'ca',l:'Current Affairs – 1hr'},{c:'economy',l:'Economy: WTO, Trade Agreements, Balance of Payments, Current Account'}],
+      [{c:'geo',l:'Geography: Resources – Minerals, Energy, Distribution across India'},{c:'ca',l:'Current Affairs – 1hr'},{c:'csat',l:'CSAT: Full Mock Paper – 80 Qs timed'}],
+      [{c:'geo',l:'Geography: Economic Geography – Industries location, SEZs, Maps practice'},{c:'ethics',l:'Ethics: Essence, Determinants, Dimensions of Ethics'},{c:'ca',l:'Weekly CA Revision'}],
+      [{c:'rest',l:'Mock Test #8 – Full GS (100 Qs) 📝'},{c:'ca',l:'Error Analysis'},{c:'rest',l:'Rest 🌿'}],
+    ],
+    // ══════════ WEEK 9 — Full Revision Sprint (Phase 3 begins) ══════════
+    [
+      [{c:'polity',l:'REVISION: Polity PYQs (2015–2024) – 50 Qs'},{c:'ca',l:'Current Affairs Sprint – last 3 months'},{c:'csat',l:'CSAT: Full Paper timed'}],
+      [{c:'economy',l:'REVISION: Economy PYQs (2015–2024) – 50 Qs'},{c:'ca',l:'Current Affairs – 1hr'},{c:'scienv',l:'REVISION: Sci/Env quick flash notes'}],
+      [{c:'rest',l:'Mock Test #9 – Full GS (100 Qs) 📝'},{c:'ca',l:'Deep Error Analysis'},{c:'history',l:'REVISION: History PYQs – Ancient & Medieval'}],
+      [{c:'geo',l:'REVISION: Geography PYQs (2015–2024) – 40 Qs'},{c:'ca',l:'Current Affairs – 1hr'},{c:'csat',l:'CSAT: Full Paper timed'}],
+      [{c:'history',l:'REVISION: Modern History PYQs + Art & Culture'},{c:'ca',l:'Current Affairs – 1hr'},{c:'scienv',l:'REVISION: Environment & Disaster Mgmt quick notes'}],
+      [{c:'economy',l:'REVISION: Govt Schemes consolidation – PM schemes, flagship programs'},{c:'polity',l:'REVISION: Constitutional amendments, Schedules, Articles'},{c:'ca',l:'Monthly CA Consolidation final'}],
+      [{c:'rest',l:'Mock Test #10 – Full GS (100 Qs) 📝'},{c:'ca',l:'Final Error Analysis'},{c:'rest',l:'Rest – no new topics 🌿'}],
+    ],
+    // ══════════ WEEK 10 — Final Sprint ══════════
+    [
+      [{c:'rest',l:'Mock Test #11 – Full GS (100 Qs) 📝'},{c:'ca',l:'Error Analysis – only weak areas'},{c:'csat',l:'CSAT: Full Paper timed'}],
+      [{c:'polity',l:'FINAL: Polity flash cards – key articles, amendments'},{c:'economy',l:'FINAL: Economy – key terms, data points, indices'},{c:'ca',l:'Current Affairs – 1hr'}],
+      [{c:'rest',l:'Mock Test #12 – Full GS (100 Qs) 📝'},{c:'ca',l:'Error Analysis'},{c:'csat',l:'CSAT: Full Paper timed'}],
+      [{c:'history',l:'FINAL: History – freedom movement timeline revision'},{c:'geo',l:'FINAL: Geography – India map, important places'},{c:'ca',l:'Current Affairs – last 1 month'}],
+      [{c:'scienv',l:'FINAL: Science – key facts, recent missions, environment laws'},{c:'polity',l:'FINAL: Polity – Constitutional bodies, committees'},{c:'csat',l:'CSAT: Full Paper timed'}],
+      [{c:'ca',l:'FINAL: CA Consolidation – schemes, IR, economy news'},{c:'rest',l:'Light reading only – no heavy study'},{c:'rest',l:'Early sleep, relax 😴'}],
+      [{c:'rest',l:'Rest Day – Confidence building 🌿'},{c:'rest',l:'Light revision of personal notes only'},{c:'rest',l:'Early sleep – exam tomorrow! 💪'}],
+    ],
+  ];
+
+  const PHASE_META = {
+    0: { phase: 1, name: 'Phase 1: Consolidation', desc: 'New topics · Weak areas first (Economy, Polity, Sci/Env) · Daily CA · CSAT 3×/wk · 1 Mock/wk' },
+    1: { phase: 1, name: 'Phase 1: Consolidation', desc: 'New topics · Weak areas first (Economy, Polity, Sci/Env) · Daily CA · CSAT 3×/wk · 1 Mock/wk' },
+    2: { phase: 1, name: 'Phase 1: Consolidation', desc: 'New topics · Polity deep dive + Sci/Env · Daily CA · CSAT 3×/wk · 1 Mock/wk' },
+    3: { phase: 1, name: 'Phase 1: Consolidation', desc: 'New topics · Polity wrap-up + Sci/Env foundation · Monthly CA consolidation · Mock Test #4' },
+    4: { phase: 2, name: 'Phase 2: Revision Cycle', desc: 'Science & Env deep dive · History begins · PYQs introduced · 2 Mocks/wk' },
+    5: { phase: 2, name: 'Phase 2: Revision Cycle', desc: 'History: Ancient & Medieval · Geography starts · Sci/Env laws · PYQs · 2 Mocks/wk' },
+    6: { phase: 2, name: 'Phase 2: Revision Cycle', desc: 'Modern History · Geography deep dive · All subjects rotating · 2 Mocks/wk' },
+    7: { phase: 2, name: 'Phase 2: Revision Cycle', desc: 'Geography complete · Schemes · Ethics intro · PYQ practice across all subjects' },
+    8: { phase: 3, name: 'Phase 3: Final Sprint', desc: 'No new topics · Subject PYQ sprints · 3 Mocks/wk · CSAT daily · Only revision' },
+    9: { phase: 3, name: 'Phase 3: Final Sprint', desc: 'Final sprint · 3 Mocks/wk · Flash notes only · CA consolidation · Confidence building' },
+  };
+
+  // ── Determine which week of the 10-week plan we're on ──────────────────────
+  // Plan starts from the Monday of the week when the user first opened the app.
+  // We anchor to a fixed start date stored in state.
+  if (!state.planStartISO) {
+    // Plan anchored to Monday 9 March 2026
+    state.planStartISO = '2026-03-09';
+    save();
+  }
+
+  state.weekOffset = parseInt(state.weekOffset) || 0;
+
+  // Calculate which week index (0–9) the viewed week falls on
+  var viewedMonday = getWeekMonday(state.weekOffset);
+  var planStart = new Date(state.planStartISO);
+  var msDiff = viewedMonday.getTime() - planStart.getTime();
+  var weekIndex = Math.round(msDiff / (7 * 24 * 60 * 60 * 1000));
+
+  // Clamp to 0–9 for display, but allow viewing outside
+  var planWeekIndex = Math.max(0, Math.min(9, weekIndex));
+  var isOutsidePlan = weekIndex < 0 || weekIndex > 9;
+
+  var meta = PHASE_META[planWeekIndex] || PHASE_META[9];
+  state.activePhase = meta.phase;
+
+  // Update banner
+  document.getElementById('current-phase-name').textContent =
+    isOutsidePlan ? (weekIndex < 0 ? 'Before Plan Start' : 'After Plan (Exam Period!)') : meta.name + ' — Week ' + (planWeekIndex + 1) + ' of 10';
+  document.getElementById('current-phase-desc').textContent =
+    isOutsidePlan ? (weekIndex < 0 ? 'Navigate forward to reach your plan.' : '🎯 You should be in the exam hall!') : meta.desc;
+
+  // Update week label
+  var monday = getWeekMonday(state.weekOffset);
+  var sunday = new Date(monday); sunday.setDate(monday.getDate() + 6);
+  var todayISO = today();
+  var weekLabel = formatDate(monday) + ' – ' + formatDate(sunday);
+  if (state.weekOffset === 0) weekLabel = 'This Week · ' + weekLabel;
+  else if (state.weekOffset === 1) weekLabel = 'Next Week · ' + weekLabel;
+  else if (state.weekOffset === -1) weekLabel = 'Last Week · ' + weekLabel;
+  else if (state.weekOffset > 1) weekLabel = '+' + state.weekOffset + ' wks · ' + weekLabel;
+  else weekLabel = state.weekOffset + ' wks · ' + weekLabel;
+  if (!isOutsidePlan) weekLabel += ' (Plan Wk ' + (planWeekIndex + 1) + ')';
+  document.getElementById('week-label').textContent = weekLabel;
+
+  // Nav buttons
+  document.getElementById('btn-prev-week').onclick = function() { state.weekOffset--; save(); renderWeeklyPlan(); };
+  document.getElementById('btn-next-week').onclick = function() { state.weekOffset++; save(); renderWeeklyPlan(); };
+  document.getElementById('btn-today-week').onclick = function() { state.weekOffset = 0; save(); renderWeeklyPlan(); };
+
+  // Phase pills — show current phase as indicator only (auto-set by week)
+  document.querySelectorAll('#phase-pills .phase-pill').forEach(function(pill) {
+    pill.style.cursor = 'default';
+    pill.classList.toggle('active-phase', parseInt(pill.dataset.phase) === meta.phase);
+    pill.onclick = null;
+  });
+
+  // Get the day plan for this week
+  var weekSlots = isOutsidePlan ? null : DAY_PLAN[planWeekIndex];
+
+  const grid = document.getElementById('week-grid');
+  grid.innerHTML = '';
+
+  DAYS.forEach(function(day, di) {
+    var colDate = new Date(monday);
+    colDate.setDate(monday.getDate() + di);
+    var colDateISO = dateStr(colDate);
+    var isToday = colDateISO === todayISO;
+    var isPast = colDateISO < todayISO;
+
+    var col = document.createElement('div');
+    col.className = 'day-col';
+    if (isPast && !isToday) col.style.opacity = '0.6';
+
+    var header = document.createElement('div');
+    header.className = 'day-header' + (isToday ? ' today-header' : '');
+    header.innerHTML = '<div style="font-weight:700;">' + day + (isToday ? ' ←' : '') + '</div><div style="font-size:0.64rem;margin-top:3px;font-family:var(--font-mono);font-weight:400;opacity:0.8;">' + formatDate(colDate) + '</div>';
+    col.appendChild(header);
+
+    var slotsEl = document.createElement('div');
+    slotsEl.className = 'day-slots';
+
+    var daySlots = weekSlots ? weekSlots[di] : [{c:'ca',l:'Outside plan range'}];
+
+    daySlots.forEach(function(slot, si) {
+      var key = colDateISO + '_' + si;
+      var done = state.weekSlots[key];
+      var div = document.createElement('div');
+      div.className = 'day-slot ' + slot.c + (done ? ' completed' : '');
+      div.style.position = 'relative';
+      div.style.zIndex = '2';
+      div.textContent = (done ? '✓ ' : '') + slot.l;
+      div.addEventListener('click', (function(k, d) {
+        return function() {
+          state.weekSlots[k] = !state.weekSlots[k];
+          if (state.weekSlots[k]) {
+            state.heatmap[d] = Math.min((state.heatmap[d] || 0) + 1, 4);
+          }
+          save();
+          renderWeeklyPlan();
+          renderDashboard();
+        };
+      })(key, colDateISO));
+      slotsEl.appendChild(div);
+    });
+
+    col.appendChild(slotsEl);
+    grid.appendChild(col);
+  });
+}
+
+// ===================== TAB NAVIGATION =====================
+function switchTab(id) {
+  document.querySelectorAll('.tab').forEach((t, i) => {
+    const ids = ['dashboard','syllabus','revision','tests','weekly'];
+    t.classList.toggle('active', ids[i] === id);
+  });
+  document.querySelectorAll('.section').forEach(s => {
+    s.classList.toggle('active', s.id === `sec-${id}`);
+  });
+  refreshSection(id);
+}
+
+function refreshSection(id) {
+  if (id === 'dashboard') renderDashboard();
+  else if (id === 'syllabus') renderSyllabus();
+  else if (id === 'revision') renderRevisionQueue();
+  else if (id === 'tests') renderTests();
+  else if (id === 'weekly') renderWeeklyPlan();
+}
+
+function updateDashboardStats() {
+  let doneCnt = 0, dueCnt = 0, totalTopics = 0;
+  const todayStr = today();
+  UPSC_SUBJECTS.forEach(s => {
+    s.topics.forEach(t => {
+      totalTopics++;
+      const td = getTopicData(s.id, t);
+      if (td.status === 'done') doneCnt++;
+      if (td.status === 'done' && td.nextReview && td.nextReview <= todayStr) dueCnt++;
+    });
+  });
+  const doneEl = document.getElementById('stat-done');
+  const dueEl = document.getElementById('stat-due');
+  const pctEl = document.getElementById('overallPct');
+  if (doneEl) doneEl.textContent = doneCnt;
+  if (dueEl) dueEl.textContent = dueCnt;
+  if (pctEl) pctEl.textContent = Math.round((doneCnt / totalTopics) * 100) + '%';
+}
+
+function refreshAll() {
+  const active = document.querySelector('.section.active');
+  if (!active) return;
+  const id = active.id.replace('sec-', '');
+  refreshSection(id);
+  // always update dashboard stat cards regardless of active tab - runs last so nothing overwrites it
+  updateDashboardStats();
+}
+
+// ===================== COUNTDOWN =====================
+function updateCountdown() {
+  // UPSC Prelims 2026 is typically in May/June — using May 24, 2026 as estimate
+  const prelims = new Date('2026-05-24');
+  const diff = Math.ceil((prelims - new Date()) / (1000 * 60 * 60 * 24));
+  document.getElementById('daysLeft').textContent = diff > 0 ? diff : '0';
+}
+
+// ===================== INIT =====================
+load();
+updateCountdown();
+updateLastSaved();
+setInterval(updateLastSaved, 30000); // refresh "X mins ago" every 30s
+
+// Remind to export if no backup in 3 days
+(function() {
+  var lastExport = localStorage.getItem('upsc_tracker_last_export');
+  if (!lastExport) {
+    setTimeout(function() {
+      showToast('💾 Tip: Export a backup to protect your progress', '');
+    }, 3000);
+  } else {
+    var daysSince = (Date.now() - parseInt(lastExport)) / (1000 * 60 * 60 * 24);
+    if (daysSince >= 3) {
+      setTimeout(function() {
+        showToast('⚠ No backup in ' + Math.floor(daysSince) + ' days — export recommended', 'error');
+      }, 2000);
+    }
+  }
+})();
+
+renderDashboard();
+renderWeeklyPlan();
+setInterval(updateCountdown, 60000);
+</script>
+</body>
+</html>
